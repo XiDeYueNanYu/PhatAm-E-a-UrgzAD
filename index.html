@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Thêm viewport để tối ưu hóa di động -->
+    <title>越南语发音练习</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding-bottom: 300px; /* Mặc định cho màn hình lớn */
+            background-color: #f7fbf3; /*f7fbf3  3f4040*/
+        }
+        #gameContainer {
+            display: block;
+            min-height: calc(100vh - 150px); /* Đảm bảo nội dung chiếm đủ chiều cao màn hình */
+        }
+        #infoBox { 
+            width: 95%; 
+            max-width: 700px;
+            min-height: 100px; 
+            margin: 0 auto; 
+            border: 2px solid #feeec9; /*041b31 1f4263*/
+            background: #fede94; /*ecf2e4 fefefc fede94 */
+            color: #5b5b5b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: clamp(40px, 5vw, 60px);
+            font-weight: bold;
+        }
+        #contactBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #feeec9; 
+            background: #fede94; 
+            color: #6b6b6b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #instructionBox { 
+            width: 90%; 
+            max-width: 700px;
+            min-height: 25px; 
+            margin: 0px auto; 
+            border: 2px solid #feeec9; 
+            background: #fede94; 
+            color: #6b6b6b; 
+            display: flex; 
+            align-items: center; 
+            justify-content: left; 
+            padding-left: 20px;
+            font-size: clamp(16px, 2vw, 20px); 
+            font-weight: bold;
+        }
+        #controls { 
+            position: fixed; /* Cố định ở cuối màn hình */
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 800px; /* Giới hạn chiều rộng tối đa */
+            background: #f7fbf3;
+                        border: 3px solid #f7fbf3;                        
+            padding: 10px 0; 
+           /* box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2); */
+            z-index: 1000; 
+        }
+        #controls div {
+            margin: 5px 0; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        button { 
+            padding: 8px 8px; 
+            margin: 0 5px; 
+            cursor: pointer; 
+            border: 2px solid #fede94; 
+            background: #fede94; /*192332*/
+                        box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            color: #5b5b5b; 
+            font-size: 28px; 
+            border-radius: 5px; 
+        }
+        #sentenceNumber { 
+            width: 50px; 
+            padding: 10px; 
+            text-align: center; 
+            border: 3px solid #fede94; /*041b31 68838B*/
+            background: #f8e5ba; 
+            color: #000; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            -moz-appearance: textfield; 
+        }
+        #sentenceNumber::-webkit-inner-spin-button, 
+        #sentenceNumber::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        #sentenceNumber:disabled { 
+            background: #eee; 
+        }
+        .disabled { 
+            cursor: not-allowed; 
+            pointer-events: none; 
+        }
+        .active-mode { 
+            border: 3px solid #b6d7a8; 
+        }
+        #indicator { 
+            width: 95%;
+                        max-width: 700px; 
+            min-height: 50px; 
+            margin: 10px auto; 
+                        padding: 5px;
+            border: 3px solid #fed16a; 
+            background: #ffffe0; 
+            border-radius: 10px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+        }
+        #optionsContainer {
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto;
+        }
+        .optionBtn {
+            width: 95%; 
+            max-width: 700px;
+            padding: 10px;
+            margin: 5px 0;
+            border: 2px solid #ffffff;
+            background: #ffffff; /*E6EDD9*/
+            color: #000000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-size: 45px;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .optionBtn:hover {
+            background: #D2E4C4;
+        }
+        .correct {
+            background: #B7D7AA !important;
+        }
+        .wrong {
+            background: #CE6D5E !important;
+        }
+        #score { 
+            display: none; 
+            width: 100%;
+            max-width: 700px;
+            margin: 10px auto; 
+            color: #FF6820; 
+            font-size: 30px; 
+            text-align: center;
+        }
+        #wrongSentences { 
+            display: none; 
+            width: 95%; 
+            max-width: 700px; 
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #CE6D5E; 
+            background: #FFF0F0; 
+            color: #CE6D5E; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+        }
+        #results { 
+            display: none; 
+            width: 95%;
+            max-width: 700px;        
+            margin: 10px auto; 
+            padding: 10px; 
+            border: 2px solid #734A2E; 
+            background: #fffbef; 
+            color: #000; 
+            font-size: 30px; 
+            text-align: left; 
+            border-radius: 5px; 
+            white-space: pre-line;
+        }
+
+        /* Media query cho thiết bị di động */
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 200px; /* Giảm padding-bottom cho điện thoại */
+            }
+            #controls {
+                padding: 5px 0; /* Giảm padding */
+            }
+            button {
+                padding: 6px 6px; /* Giảm kích thước nút */
+                font-size: 20px; /* Giảm kích thước chữ */
+            }
+            #sentenceNumber {
+                width: 40px; /* Giảm chiều rộng */
+                padding: 8px; /* Giảm padding */
+                font-size: 14px; /* Giảm kích thước chữ */
+            }
+            .optionBtn {
+                font-size: 30px; /* Giảm kích thước chữ cho đáp án */
+                padding: 8px; /* Giảm padding */
+            }
+            #infoBox {
+                font-size: clamp(30px, 4vw, 40px); /* Giảm kích thước chữ */
+            }
+            #contactBox, #instructionBox {
+                font-size: clamp(14px, 2vw, 16px); /* Giảm kích thước chữ */
+            }
+            #indicator {
+                min-height: 40px; /* Giảm chiều cao tối thiểu */
+            }
+            #results, #wrongSentences, #score {
+                font-size: 24px; /* Giảm kích thước chữ */
+                                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="infoBox">习得越南语<br>听力-发音</div>
+        <div id="contactBox">讲师-阮玉煌 | Weixin：XiDeYueNanYu</div>
+        <div id="instructionBox">选择与播放内容相符的选项</div>
+        <div id="indicator"></div>
+        <div id="optionsContainer"></div>
+        <div id="results"></div>
+        <div id="score">0/0</div>
+        <div id="wrongSentences"></div>
+    </div>
+    <div id="controls">
+        <div>
+            <button id="freeModeBtn" class="active-mode">自由模式</button>
+            <button id="testModeBtn">作业模式</button>
+        </div>
+        <div>
+            <button id="autoContinueBtn">自动继续</button>
+            <button id="showHideBtn">显示-隐藏</button>
+        </div>
+        <div>
+            <button id="prevBtn">◀</button>
+            <input type="text" id="sentenceNumber" inputmode="numeric" pattern="[0-9]*">
+            <button id="nextBtn">▶</button>
+            <button id="replayBtn">再听一遍</button>
+        </div>
+    </div>
+    <audio id="mainAudio" src="audio.mp3"></audio>
+    <audio id="correctAudio" src="Dung.mp3"></audio>
+    <audio id="wrongAudio" src="Sai.mp3"></audio>
+
+    <script>
+        const audio = document.getElementById('mainAudio');
+        const correctAudio = document.getElementById('correctAudio');
+        const wrongAudio = document.getElementById('wrongAudio');
+        const indicator = document.getElementById('indicator');
+        const sentenceNumber = document.getElementById('sentenceNumber');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const replayBtn = document.getElementById('replayBtn');
+        const freeModeBtn = document.getElementById('freeModeBtn');
+        const testModeBtn = document.getElementById('testModeBtn');
+        const autoContinueBtn = document.getElementById('autoContinueBtn');
+        const showHideBtn = document.getElementById('showHideBtn');
+        const scoreDisplay = document.getElementById('score');
+        const wrongSentencesDisplay = document.getElementById('wrongSentences');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const resultsDisplay = document.getElementById('results');
+
+        const buttons = [prevBtn, nextBtn, replayBtn, freeModeBtn, testModeBtn, autoContinueBtn, showHideBtn];
+
+const sentences = [
+    {
+        "audioFile": "audio.mp3",
+        "start": 2.51,
+        "end": 3.85,
+        "correctAnswer": "bia",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "bia",
+            "biê",
+            "biơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 3.9,
+        "end": 5.23,
+        "correctAnswer": "biếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "biếu",
+            "bếu",
+            "biao"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 5.22,
+        "end": 6.61,
+        "correctAnswer": "biếm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "biếm",
+            "bếm",
+            "bím"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 6.5,
+        "end": 8.02,
+        "correctAnswer": "biên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "bian",
+            "biên",
+            "bên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 7.81,
+        "end": 9.32,
+        "correctAnswer": "bên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "bên",
+            "biên",
+            "bian"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 9.18,
+        "end": 10.33,
+        "correctAnswer": "bệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "bệt",
+            "biệt",
+            "bịt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 10.53,
+        "end": 11.72,
+        "correctAnswer": "biệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "biệt",
+            "bệt",
+            "bịat"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 11.77,
+        "end": 13.19,
+        "correctAnswer": "biếng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "biếng",
+            "biang",
+            "biến"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 13.05,
+        "end": 14.28,
+        "correctAnswer": "biếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "biếc",
+            "biếng",
+            "biết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 14.31,
+        "end": 15.74,
+        "correctAnswer": "mía",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "mía",
+            "miê",
+            "miế"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 15.65,
+        "end": 17.1,
+        "correctAnswer": "miếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "miếo",
+            "miếu",
+            "mếu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 16.99,
+        "end": 18.48,
+        "correctAnswer": "mếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "miếu",
+            "míao",
+            "mếu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 18.31,
+        "end": 19.86,
+        "correctAnswer": "miền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "miềng",
+            "miền",
+            "mền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 19.75,
+        "end": 21.03,
+        "correctAnswer": "miết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "miết",
+            "mết",
+            "mít"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 21.05,
+        "end": 22.34,
+        "correctAnswer": "mết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "mết",
+            "miết",
+            "míat"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 22.38,
+        "end": 23.64,
+        "correctAnswer": "miếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "miếc",
+            "miết",
+            "miêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 23.68,
+        "end": 25.1,
+        "correctAnswer": "nĩa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nĩa",
+            "niễ",
+            "niỡ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 24.97,
+        "end": 26.47,
+        "correctAnswer": "niêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niêu",
+            "niêo",
+            "nêu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 26.31,
+        "end": 27.85,
+        "correctAnswer": "nêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nêo",
+            "nêu",
+            "niêu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 27.59,
+        "end": 28.93,
+        "correctAnswer": "niệm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niện",
+            "niệm",
+            "niệng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 29.62,
+        "end": 31.14,
+        "correctAnswer": "niên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niên",
+            "niêng",
+            "niêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 30.99,
+        "end": 32.31,
+        "correctAnswer": "niết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niết",
+            "niếc",
+            "nếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 32.31,
+        "end": 33.81,
+        "correctAnswer": "niềng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niềng",
+            "niền",
+            "niềm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 33.96,
+        "end": 35.3,
+        "correctAnswer": "niếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "niếc",
+            "niếng",
+            "niết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 35.25,
+        "end": 36.67,
+        "correctAnswer": "thìa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiề",
+            "thìa",
+            "thiờ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 36.55,
+        "end": 37.97,
+        "correctAnswer": "thiêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiêu",
+            "thiô",
+            "thiêo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 37.86,
+        "end": 39.31,
+        "correctAnswer": "thêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thêu",
+            "thiêu",
+            "thiêo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 39.15,
+        "end": 40.61,
+        "correctAnswer": "thiêm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiêm",
+            "thiên",
+            "thiêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 40.47,
+        "end": 41.93,
+        "correctAnswer": "thiền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiền",
+            "thiềng",
+            "thiềm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 41.87,
+        "end": 43.1,
+        "correctAnswer": "thiệp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiệt",
+            "thiệp",
+            "thệt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 43.19,
+        "end": 44.42,
+        "correctAnswer": "thiết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiết",
+            "thiếp",
+            "thiếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 44.55,
+        "end": 46.02,
+        "correctAnswer": "thiêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiêng",
+            "thiên",
+            "thiêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 45.95,
+        "end": 47.2,
+        "correctAnswer": "thiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thiếc",
+            "thiếp",
+            "thiếm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 47.28,
+        "end": 48.73,
+        "correctAnswer": "thuyền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thuyền",
+            "thiền",
+            "thoyền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 48.73,
+        "end": 49.95,
+        "correctAnswer": "thuyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "thuyết",
+            "thiết",
+            "thuiết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 50.11,
+        "end": 51.51,
+        "correctAnswer": "tia",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tia",
+            "tiê",
+            "tiơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 51.49,
+        "end": 52.89,
+        "correctAnswer": "tiêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiêu",
+            "tiêo",
+            "tiơu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 52.89,
+        "end": 54.32,
+        "correctAnswer": "tiêm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiêm",
+            "tiơm",
+            "tiên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 54.27,
+        "end": 55.52,
+        "correctAnswer": "tiện",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiện",
+            "tện",
+            "tiệm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 55.7,
+        "end": 56.91,
+        "correctAnswer": "tiếp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiếp",
+            "tiết",
+            "tiếng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 57.06,
+        "end": 58.3,
+        "correctAnswer": "tiết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiết",
+            "tết",
+            "tiếp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 58.48,
+        "end": 59.85,
+        "correctAnswer": "tiếng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiếng",
+            "tiến",
+            "tếnn"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 59.9,
+        "end": 61.07,
+        "correctAnswer": "tiệc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tiệc",
+            "tiệk",
+            "tệk"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 61.33,
+        "end": 62.72,
+        "correctAnswer": "tuya",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tuya",
+            "tuy",
+            "tyuê"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 62.77,
+        "end": 64.2,
+        "correctAnswer": "tuyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tuyên",
+            "tuyan",
+            "tuyn"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 64.17,
+        "end": 65.39,
+        "correctAnswer": "tuyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "tuyết",
+            "tuýt",
+            "tết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 65.53,
+        "end": 66.94,
+        "correctAnswer": "xỉa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xỉa",
+            "xiể",
+            "xỉ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 66.88,
+        "end": 68.39,
+        "correctAnswer": "xiêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiêu",
+            "xiêo",
+            "xiô"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 68.28,
+        "end": 69.83,
+        "correctAnswer": "xiêm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiêm",
+            "xiên",
+            "xiêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 69.7,
+        "end": 71.21,
+        "correctAnswer": "xiên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiên",
+            "xiêm",
+            "xiêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 71.11,
+        "end": 72.37,
+        "correctAnswer": "xiết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiết",
+            "xết",
+            "xíat"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 72.5,
+        "end": 74.05,
+        "correctAnswer": "xiềng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiềng",
+            "xềng",
+            "xìang"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 73.92,
+        "end": 75.2,
+        "correctAnswer": "xiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xiếc",
+            "xếc",
+            "xiết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 75.29,
+        "end": 76.82,
+        "correctAnswer": "xuyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xuiên",
+            "xuyên",
+            "xuên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 76.7,
+        "end": 78.04,
+        "correctAnswer": "xuyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "xuyết",
+            "xuýt",
+            "xuýp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 78.17,
+        "end": 79.68,
+        "correctAnswer": "siêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "siêu",
+            "siô",
+            "siêo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 79.58,
+        "end": 81.15,
+        "correctAnswer": "siêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "siên",
+            "siêm",
+            "siêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 81.06,
+        "end": 82.52,
+        "correctAnswer": "suyễn",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "suyễn",
+            "suễn",
+            "suễng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 82.49,
+        "end": 83.91,
+        "correctAnswer": "lia",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "lia",
+            "liê",
+            "liơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 83.93,
+        "end": 85.22,
+        "correctAnswer": "liệu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liệu",
+            "liệo",
+            "liợ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 85.3,
+        "end": 86.76,
+        "correctAnswer": "liềm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liềm",
+            "liề",
+            "liền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 86.68,
+        "end": 88.14,
+        "correctAnswer": "liên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liên",
+            "liêng",
+            "liang"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 88.92,
+        "end": 90.21,
+        "correctAnswer": "liệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liệt",
+            "lệt",
+            "liợt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 90.26,
+        "end": 91.75,
+        "correctAnswer": "liêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liêng",
+            "liên",
+            "liêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 91.62,
+        "end": 92.88,
+        "correctAnswer": "liếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "liếc",
+            "líc",
+            "lếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 93.02,
+        "end": 94.5,
+        "correctAnswer": "luyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "luyên",
+            "luyn",
+            "luên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 95.75,
+        "end": 97.06,
+        "correctAnswer": "dĩa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "dĩa",
+            "diễ",
+            "dỹa"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 98.22,
+        "end": 99.67,
+        "correctAnswer": "diều",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "diều",
+            "diềo",
+            "giềo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 99.49,
+        "end": 100.81,
+        "correctAnswer": "diễm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "diễm",
+            "diễn",
+            "dẫn"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 100.71,
+        "end": 101.97,
+        "correctAnswer": "diệp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "diệp",
+            "diệt",
+            "diệng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 102.11,
+        "end": 103.33,
+        "correctAnswer": "diếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "diếc",
+            "dếc",
+            "diết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 103.75,
+        "end": 105.23,
+        "correctAnswer": "duyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "duyên",
+            "duên",
+            "dươn"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 105.01,
+        "end": 106.26,
+        "correctAnswer": "duyệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "duyệt",
+            "duiệt",
+            "duệt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 106.48,
+        "end": 107.78,
+        "correctAnswer": "giễu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "giễu",
+            "diễu",
+            "giiễu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 108.81,
+        "end": 110.1,
+        "correctAnswer": "giết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "giết",
+            "giiết",
+            "giyết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 110.05,
+        "end": 111.49,
+        "correctAnswer": "giếng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "giếng",
+            "giiếng",
+            "giền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 111.58,
+        "end": 112.97,
+        "correctAnswer": "ria",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "ria",
+            "riê",
+            "riơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 112.9,
+        "end": 114.36,
+        "correctAnswer": "riêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "riêu",
+            "riêo",
+            "rêu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 114.35,
+        "end": 115.64,
+        "correctAnswer": "riết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "riết",
+            "rết",
+            "ryết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 115.81,
+        "end": 117.26,
+        "correctAnswer": "riêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "riêng",
+            "riên",
+            "rên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 117.34,
+        "end": 118.76,
+        "correctAnswer": "kia",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kia",
+            "kiê",
+            "kiơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 119.57,
+        "end": 121,
+        "correctAnswer": "kiểu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiểu",
+            "kiểo",
+            "kểu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 121.08,
+        "end": 122.34,
+        "correctAnswer": "kiệm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiệm",
+            "kiện",
+            "kiệng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 122.38,
+        "end": 123.64,
+        "correctAnswer": "kiện",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiện",
+            "kiệng",
+            "kiệm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 123.66,
+        "end": 124.91,
+        "correctAnswer": "kiếp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiếp",
+            "kếp",
+            "kiết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 124.97,
+        "end": 126.19,
+        "correctAnswer": "kiệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiệp",
+            "kệp",
+            "kiệt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 126.27,
+        "end": 127.71,
+        "correctAnswer": "kiêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiêng",
+            "kêng",
+            "kyêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 127.62,
+        "end": 128.86,
+        "correctAnswer": "kiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "kiết",
+            "kiếc",
+            "kiếk"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 128.92,
+        "end": 130.34,
+        "correctAnswer": "quyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "quên",
+            "quyên",
+            "quiên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 130.23,
+        "end": 131.46,
+        "correctAnswer": "quyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "quyết",
+            "quiết",
+            "quết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 131.88,
+        "end": 133.28,
+        "correctAnswer": "khía",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khía",
+            "khiế",
+            "khế"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 133.3,
+        "end": 134.68,
+        "correctAnswer": "khiêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiêu",
+            "khêu",
+            "khiau"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 134.65,
+        "end": 136.02,
+        "correctAnswer": "khiêm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiêm",
+            "khiên",
+            "khiêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 135.8,
+        "end": 137.27,
+        "correctAnswer": "khiển",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiển",
+            "khiểm",
+            "khiểng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 137.12,
+        "end": 138.42,
+        "correctAnswer": "khiếp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiết",
+            "khiếp",
+            "khết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 138.48,
+        "end": 139.95,
+        "correctAnswer": "khiêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiêng",
+            "khiên",
+            "khiêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 139.8,
+        "end": 141.06,
+        "correctAnswer": "khiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khiếc",
+            "khiếng",
+            "khiêk"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 141.22,
+        "end": 142.67,
+        "correctAnswer": "khuya",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khuya",
+            "khuyê",
+            "khuê"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 142.62,
+        "end": 144.09,
+        "correctAnswer": "khuyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khuên",
+            "khuyên",
+            "khuiên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 143.96,
+        "end": 145.24,
+        "correctAnswer": "khuyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "khuyết",
+            "khết",
+            "khiết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 145.68,
+        "end": 147.06,
+        "correctAnswer": "hia",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hia",
+            "hiê",
+            "hiơ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 146.95,
+        "end": 148.31,
+        "correctAnswer": "hiếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hiếu",
+            "hếu",
+            "hiếo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 148.26,
+        "end": 149.64,
+        "correctAnswer": "hiếm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hiếm",
+            "hiến",
+            "hiếng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 149.55,
+        "end": 151,
+        "correctAnswer": "hiền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hiền",
+            "hiềm",
+            "hiềng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 150.99,
+        "end": 152.16,
+        "correctAnswer": "hiệp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hiệt",
+            "hiệp",
+            "hệt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 152.42,
+        "end": 153.61,
+        "correctAnswer": "hiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "hiếc",
+            "hếc",
+            "hiếk"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 153.84,
+        "end": 155.12,
+        "correctAnswer": "huyện",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "huyện",
+            "hện",
+            "huện"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 155.2,
+        "end": 156.38,
+        "correctAnswer": "huyết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "huyết",
+            "húit",
+            "huiết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 156.68,
+        "end": 157.98,
+        "correctAnswer": "phía",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "phía",
+            "phiê",
+            "phiế"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 158.07,
+        "end": 159.45,
+        "correctAnswer": "phiếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "phiếu",
+            "phếu",
+            "phiêó"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 159.42,
+        "end": 160.75,
+        "correctAnswer": "phiếm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "phiếm",
+            "phiến",
+            "phiếng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 160.81,
+        "end": 162.24,
+        "correctAnswer": "phiền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "phiền",
+            "phiềng",
+            "phiềm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 162.28,
+        "end": 163.47,
+        "correctAnswer": "phiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "phiếc",
+            "phếc",
+            "phyếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 163.53,
+        "end": 164.98,
+        "correctAnswer": "vía",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "viế",
+            "vía",
+            "viớ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 164.94,
+        "end": 166.43,
+        "correctAnswer": "viêm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "viêm",
+            "viên",
+            "viêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 166.36,
+        "end": 167.79,
+        "correctAnswer": "viên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "viên",
+            "viêm",
+            "viêng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 167.8,
+        "end": 169.01,
+        "correctAnswer": "viết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "viết",
+            "viếp",
+            "viếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 169.25,
+        "end": 170.62,
+        "correctAnswer": "viếng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "viếng",
+            "viến",
+            "viếm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 170.7,
+        "end": 171.86,
+        "correctAnswer": "việc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "việc",
+            "vệc",
+            "việt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 172.24,
+        "end": 173.56,
+        "correctAnswer": "triệu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "triệu",
+            "triệo",
+            "trệu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 173.6,
+        "end": 174.87,
+        "correctAnswer": "triện",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "triện",
+            "trện",
+            "tryện"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 175.13,
+        "end": 176.38,
+        "correctAnswer": "triết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "triết",
+            "trết",
+            "truết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 176.55,
+        "end": 177.8,
+        "correctAnswer": "triếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "triếc",
+            "triết",
+            "triếp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 178.17,
+        "end": 179.66,
+        "correctAnswer": "truyền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "truyền",
+            "truiền",
+            "triền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 180.05,
+        "end": 181.52,
+        "correctAnswer": "chìa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chìa",
+            "chiề",
+            "chiâ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 181.52,
+        "end": 182.95,
+        "correctAnswer": "chiếu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chiếu",
+            "chếu",
+            "chíu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 183.05,
+        "end": 184.51,
+        "correctAnswer": "chiến",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chiến",
+            "chến",
+            "chiếm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 184.6,
+        "end": 185.86,
+        "correctAnswer": "chiết",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chiết",
+            "chết",
+            "chiếp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 186.19,
+        "end": 187.65,
+        "correctAnswer": "chiêng",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chiên",
+            "chiêng",
+            "chiêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 187.72,
+        "end": 188.96,
+        "correctAnswer": "chiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chiếc",
+            "chiết",
+            "chiếp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 189.3,
+        "end": 190.56,
+        "correctAnswer": "chuyện",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "chuyện",
+            "chiện",
+            "chuện"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 190.8,
+        "end": 192.24,
+        "correctAnswer": "nhiễu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhễu",
+            "nhĩu",
+            "nhiễu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 192.33,
+        "end": 193.7,
+        "correctAnswer": "nhiễm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhiễm",
+            "nhĩm",
+            "nhễm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 193.79,
+        "end": 195.29,
+        "correctAnswer": "nhiên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhiên",
+            "nhên",
+            "nhiêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 195.31,
+        "end": 196.58,
+        "correctAnswer": "nhiếp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhiếp",
+            "nhiết",
+            "nhiếc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 196.7,
+        "end": 197.96,
+        "correctAnswer": "nhiệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhiệt",
+            "nhệt",
+            "nhiat"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 198.23,
+        "end": 199.5,
+        "correctAnswer": "nhiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhiếc",
+            "nhiết",
+            "nhiếng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 199.73,
+        "end": 201.11,
+        "correctAnswer": "nhuyễn",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nhuyễn",
+            "nhuiễn",
+            "nhuễn"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 201.39,
+        "end": 202.69,
+        "correctAnswer": "đĩa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "đĩa",
+            "điễ",
+            "diễ"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 202.85,
+        "end": 204.27,
+        "correctAnswer": "điều",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "điều",
+            "diều",
+            "diềo"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 204.28,
+        "end": 205.59,
+        "correctAnswer": "điểm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "điểm",
+            "điển",
+            "điểng"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 205.68,
+        "end": 207.07,
+        "correctAnswer": "điền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "điền",
+            "điềng",
+            "điềm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 207.11,
+        "end": 208.27,
+        "correctAnswer": "điệp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "điệp",
+            "điệt",
+            "điệc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 208.6,
+        "end": 209.78,
+        "correctAnswer": "điếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "điếc",
+            "điếp",
+            "điết"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 209.92,
+        "end": 211.31,
+        "correctAnswer": "nghĩa",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghĩa",
+            "nghiễ",
+            "ngĩa"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 211.48,
+        "end": 212.95,
+        "correctAnswer": "nghiêu",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghiêu",
+            "nghêu",
+            "nghyêu"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 212.93,
+        "end": 214.27,
+        "correctAnswer": "nghiệm",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghiệm",
+            "nghyệm",
+            "ngyệm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 214.44,
+        "end": 215.94,
+        "correctAnswer": "nghiên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghiên",
+            "nghiện",
+            "nghiêm"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 215.89,
+        "end": 217.19,
+        "correctAnswer": "nghiệp",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghiệp",
+            "ngiệp",
+            "ngyệp"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 217.3,
+        "end": 218.62,
+        "correctAnswer": "nghiệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nghiệt",
+            "nghiệp",
+            "nghiệc"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 218.8,
+        "end": 220.27,
+        "correctAnswer": "nguyên",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nguyên",
+            "ngiên",
+            "nghiên"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 220.21,
+        "end": 221.47,
+        "correctAnswer": "nguyệt",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "nguyệt",
+            "nghuyệt",
+            "nguiệt"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 224.45,
+        "end": 225.92,
+        "correctAnswer": "ghiền",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "ghiền",
+            "ghền",
+            "ghyền"
+        ]
+    },
+    {
+        "audioFile": "audio.mp3",
+        "start": 225.9,
+        "end": 227.1,
+        "correctAnswer": "ghiếc",
+        "translation": "选择你所听到的声音对应的写法",
+        "options": [
+            "gếc",
+            "ghiếc",
+            "ghyếc"
+        ]
+    }
+];
+
+        let currentIndex = 0;
+        let isFreeMode = true;
+        let correctCount = 0;
+        let isPlaying = false;
+        let correctSentences = new Set();
+        let wrongSentences = new Set();
+        let autoContinue = false;
+        let showAnswer = false;
+        let userAnswers = [];
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function init() {
+            updateSentenceDisplay();
+        }
+
+        function updateSentenceDisplay() {
+            sentenceNumber.value = currentIndex + 1;
+            indicator.style.background = '#ffffe0';
+            if (isFreeMode && showAnswer) {
+                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #76a5af;">${sentences[currentIndex].translation}</div>
+                `;
+            } else {
+                indicator.innerHTML = '';
+            }
+            updateOptions();
+            if (!isFreeMode) updateScore();
+        }
+
+        function updateOptions() {
+            optionsContainer.innerHTML = '';
+            const shuffledOptions = shuffleArray(sentences[currentIndex].options);
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'optionBtn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function playCurrentSentence() {
+            if (isPlaying) audio.pause();
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            sentenceNumber.disabled = true;
+            isPlaying = true;
+            audio.src = sentences[currentIndex].audioFile;
+            audio.currentTime = sentences[currentIndex].start;
+            audio.play().catch(error => {
+                console.error('Audio playback failed:', error);
+                alert('Vui lòng nhấn nút “再听一遍” để phát âm thanh.');
+                buttons.forEach(btn => btn.classList.remove('disabled'));
+                sentenceNumber.disabled = false;
+                isPlaying = false;
+            });
+
+            audio.ontimeupdate = () => {
+                if (audio.currentTime >= sentences[currentIndex].end) {
+                    audio.pause();
+                    audio.ontimeupdate = null;
+                    buttons.forEach(btn => btn.classList.remove('disabled'));
+                    sentenceNumber.disabled = false;
+                    isPlaying = false;
+                }
+            };
+        }
+
+        function moveSentence(direction) {
+            currentIndex = (currentIndex + direction + sentences.length) % sentences.length;
+            updateSentenceDisplay();
+            playCurrentSentence();
+        }
+
+        function checkAnswer(selectedAnswer) {
+            const correctAnswer = sentences[currentIndex].correctAnswer;
+            const optionButtons = optionsContainer.getElementsByClassName('optionBtn');
+            
+            // Clear previous styles
+            for (let btn of optionButtons) {
+                btn.classList.remove('correct', 'wrong');
+                btn.disabled = !isFreeMode; // Only disable buttons in Test Mode
+            }
+
+            // Find and style the selected button
+            for (let btn of optionButtons) {
+                if (btn.textContent === selectedAnswer) {
+                    if (selectedAnswer === correctAnswer) {
+                        indicator.style.background = '#B7D7AA';
+                                                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].translation}</div>
+                `;
+                        btn.classList.add('correct');
+                        correctAudio.play().catch(error => {
+                            console.error('Correct audio playback failed:', error);
+                        });
+                    } else {
+                        indicator.style.background = '#CE6D5E';
+                                                indicator.innerHTML = `
+                    <div style="font-size: 18px; font-weight: bold; color: #000000;">${sentences[currentIndex].translation}</div>
+                `;
+                        btn.classList.add('wrong');
+                        wrongAudio.play().catch(error => {
+                            console.error('Wrong audio playback failed:', error);
+                        });
+                    }
+                }
+            }
+
+            if (!isFreeMode) {
+                userAnswers[currentIndex] = selectedAnswer;
+                if (selectedAnswer === correctAnswer && !correctSentences.has(currentIndex)) {
+                    correctCount++;
+                    correctSentences.add(currentIndex);
+                    wrongSentences.delete(currentIndex);
+                } else if (selectedAnswer !== correctAnswer && !correctSentences.has(currentIndex)) {
+                    wrongSentences.add(currentIndex);
+                }
+                updateScore();
+
+                // Auto-move to next sentence in Test Mode
+                const audioToWait = (selectedAnswer === correctAnswer) ? correctAudio : wrongAudio;
+                audioToWait.onended = () => {
+                    if (userAnswers.length === sentences.length) {
+                        showResults();
+                    } else {
+                        setTimeout(() => {
+                            moveSentence(1);
+                        }, 200);
+                    }
+                };
+            } else if (isFreeMode && autoContinue && selectedAnswer === correctAnswer) {
+                // Auto-move in Free Mode only if answer is correct and autoContinue is enabled
+                correctAudio.onended = () => {
+                    setTimeout(() => {
+                        moveSentence(1);
+                    }, 200);
+                };
+            } else {
+                correctAudio.onended = null;
+                wrongAudio.onended = null;
+            }
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = `${correctCount}/${sentences.length}`;
+            scoreDisplay.style.display = 'block'; // Hiển thị score trong Test Mode
+        }
+
+        function showResults() {
+            let resultText = `练习完成！\n正确答案数量：${correctCount}/${sentences.length}\n正确率：${((correctCount / sentences.length) * 100).toFixed(2)}%\n错误题目：`;
+            wrongSentences.forEach(index => {
+                resultText += `\n第${index + 1}题：\n你的选择：${userAnswers[index] || '未选择'}\n正确答案：${sentences[index].correctAnswer}\n`;
+            });
+            if (wrongSentences.size === 0) {
+                resultText += '\n全部正确！';
+            }
+            resultsDisplay.textContent = resultText;
+            resultsDisplay.style.display = 'block';
+        }
+
+        prevBtn.onclick = () => {
+            moveSentence(-1);
+        };
+
+        nextBtn.onclick = () => {
+            moveSentence(1);
+        };
+
+        replayBtn.onclick = () => {
+            playCurrentSentence();
+        };
+
+        freeModeBtn.onclick = () => {
+            isFreeMode = true;
+            freeModeBtn.classList.add('active-mode');
+            testModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = false;
+            autoContinueBtn.classList.remove('disabled');
+            showHideBtn.disabled = false;
+            showHideBtn.classList.remove('disabled');
+            scoreDisplay.style.display = 'none';
+            wrongSentencesDisplay.style.display = 'none';
+            resultsDisplay.style.display = 'none';
+            updateSentenceDisplay();
+        };
+
+        testModeBtn.onclick = () => {
+            isFreeMode = false;
+            testModeBtn.classList.add('active-mode');
+            freeModeBtn.classList.remove('active-mode');
+            autoContinueBtn.disabled = true;
+            autoContinueBtn.classList.add('disabled');
+            showHideBtn.disabled = true;
+            showHideBtn.classList.add('disabled');
+            showHideBtn.classList.remove('active-mode');
+            showAnswer = false;
+            scoreDisplay.style.display = 'block';
+            currentIndex = 0;
+            correctCount = 0;
+            correctSentences.clear();
+            wrongSentences.clear();
+            userAnswers = [];
+            for (let i = 0; i < sentences.length; i++) {
+                wrongSentences.add(i);
+            }
+            updateSentenceDisplay();
+        };
+
+        autoContinueBtn.onclick = () => {
+            if (isFreeMode) {
+                autoContinue = !autoContinue;
+                autoContinueBtn.classList.toggle('active-mode');
+                if (!autoContinue) {
+                    correctAudio.onended = null;
+                }
+            }
+        };
+
+        showHideBtn.onclick = () => {
+            if (isFreeMode) {
+                showAnswer = !showAnswer;
+                showHideBtn.classList.toggle('active-mode');
+                updateSentenceDisplay();
+            }
+        };
+
+        sentenceNumber.onchange = () => {
+            if (!isPlaying) {
+                const num = parseInt(sentenceNumber.value) - 1;
+                if (!isNaN(num) && num >= 0 && num < sentences.length) {
+                    currentIndex = num;
+                    updateSentenceDisplay();
+                    playCurrentSentence();
+                } else {
+                    alert(`输入范围： 1 到 ${sentences.length}`);
+                    updateSentenceDisplay();
+                }
+            }
+        };
+
+        sentenceNumber.onkeydown = (e) => {
+            if (!isPlaying) {
+                if (e.key === 'ArrowLeft') {
+                    moveSentence(-1);
+                }
+                if (e.key === 'ArrowRight') {
+                    moveSentence(1);
+                }
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
